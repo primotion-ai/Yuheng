@@ -19,14 +19,15 @@ def main():
 
     for key in RELEASES if args.model == "both" else [args.model]:
         model = RELEASES[key]
-        directory = args.output_dir / model.repo.split("/")[1]
+        directory = args.output_dir / model.subdir
+        repo_paths = [f"{model.subdir}/{name}" for name in model.filenames]
         info = snapshot_download(model.repo, revision=model.revision, endpoint=endpoint, token=False,
-                                 allow_patterns=list(model.filenames), local_dir=directory,
+                                 allow_patterns=repo_paths, local_dir=args.output_dir,
                                  dry_run=args.dry_run)
         if args.dry_run:
-            if {f.filename for f in info} != set(model.filenames):
+            if {f.filename for f in info} != set(repo_paths):
                 raise RuntimeError(f"Incomplete weight listing from {endpoint}")
-            print(f"{model.repo}: {len(info)} files, {sum(f.file_size for f in info):,} bytes -> {directory}")
+            print(f"{model.repo}/{model.subdir}: {len(info)} files, {sum(f.file_size for f in info):,} bytes -> {directory}")
         else:
             missing = [name for name in model.filenames if not (directory / name).is_file()]
             if missing:

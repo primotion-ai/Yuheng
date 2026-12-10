@@ -24,8 +24,8 @@ The same reference lets you compare attempts that move at different speeds, stop
 
 | Model | Hugging Face weights | Download size |
 | --- | --- | ---: |
-| Yuheng-4B | [CarlDegio/Yuheng-4B](https://huggingface.co/CarlDegio/Yuheng-4B) | 17.76 GB |
-| Yuheng-27B | [CarlDegio/Yuheng-27B](https://huggingface.co/CarlDegio/Yuheng-27B) | 104.35 GB |
+| Yuheng-4B | [primotion-ai/Yuheng (`Yuheng-4B`)](https://huggingface.co/primotion-ai/Yuheng/tree/main/Yuheng-4B) | 17.76 GB |
+| Yuheng-27B | [primotion-ai/Yuheng (`Yuheng-27B`)](https://huggingface.co/primotion-ai/Yuheng/tree/main/Yuheng-27B) | 104.35 GB |
 
 Both sizes use the same Python API. The package includes their tokenizers, image processors, chat templates, and architecture configurations. Inference runs offline once the weights are on disk.
 
@@ -97,10 +97,26 @@ The 27B model uses the Transformers implementation of Qwen3.5 linear attention. 
 
 Scan either QR code in WeChat to join a Yuheng discussion group.
 
-| WeChat Group 2 | WeChat Group 3 |
+| WeChat Group 3 | WeChat Group 4 |
 | :---: | :---: |
-| [<img src="assets/wechat2.png" alt="QR code for Yuheng WeChat group 2" width="260">](assets/wechat2.png) | [<img src="assets/wechat3.png" alt="QR code for Yuheng WeChat group 3" width="260">](assets/wechat3.png) |
+| [<img src="assets/wechat3.png" alt="QR code for Yuheng WeChat group 3" width="260">](assets/wechat3.png) | [<img src="assets/wechat4.png" alt="QR code for Yuheng WeChat group 4" width="260">](assets/wechat4.png) |
 
 ## Acknowledgments
 
 The model configurations and processor assets come from Qwen3-VL-4B-Instruct and Qwen3.8-27B. Their license is included in [assets/LICENSE](yuheng/assets/LICENSE).
+
+## Citation
+
+If you find Yuheng useful in your research, please consider citing:
+
+```bibtex
+@misc{liu2026yuhenguniversalprogressmodeling,
+      title={Yuheng: Toward Universal Progress Modeling through In-Context Learning and Semantic Alignment},
+      author={Zihao Liu and Chunfeng Wang and Xinpan Meng and Siyi Lang and Yifan Bai and Xinyuan Chang and Zhiheng Ma},
+      year={2026},
+      eprint={2611.38542},
+      archivePrefix={arXiv},
+      primaryClass={cs.RO},
+      url={https://arxiv.org/abs/2611.38542},
+}
+```

@@ -38,7 +38,7 @@ class Yuheng:
             if self.autocast_dtype == torch.bfloat16 and not torch.cuda.is_bf16_supported():
                 raise RuntimeError("The selected precision mode uses BF16 autocast and requires BF16 support")
         release = RELEASES[model]
-        directory = Path(weights_dir) if weights_dir is not None else Path("weights") / release.repo.split("/")[1]
+        directory = Path(weights_dir) if weights_dir is not None else Path("weights") / release.subdir
         files = [directory / name for name in release.filenames]
         missing = [path.name for path in files if not path.is_file()]
         if missing:
