@@ -4,7 +4,11 @@
 
 **Yuheng: Toward Universal Progress Modeling through In-Context Learning and Semantic Alignment**
 
-[![Project page](https://img.shields.io/badge/Project-page-76B900)](https://primotion-ai.github.io/yuheng.github.io/)
+[![Project Page](https://img.shields.io/badge/Project-Page-76B900)](https://primotion-ai.github.io/yuheng.github.io/)
+[![arXiv](https://img.shields.io/badge/arXiv-2611.38542-b31b1b)](https://arxiv.org/abs/2611.38542)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Models-FFD21E?logo=huggingface&logoColor=000)](https://huggingface.co/primotion-ai/Yuheng)
+[![Playground](https://img.shields.io/badge/Demo-Playground-f97316)](https://primotion-ai.github.io/yuheng.github.io/playground.html)
+[![WeChat](https://img.shields.io/badge/WeChat-Group-07C160?logo=wechat&logoColor=fff)](#discussion-wechat-group)
 
 <a href="https://primotion-ai.github.io/yuheng.github.io/assets/project-video/project-video.mp4"><img src="assets/project-video-preview.webp" width="100%" alt="Yuheng project video showing reference keyframes and predicted progress across robot and human demonstrations"></a>
 
