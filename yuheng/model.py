@@ -4,7 +4,14 @@ import torch
 from accelerate import init_empty_weights
 from safetensors import safe_open
 from torch import nn
-from transformers import AutoConfig, Qwen3VLModel, Qwen3_5Model
+from transformers import (
+    AutoConfig,
+    GenerationConfig,
+    Qwen3VLForConditionalGeneration,
+    Qwen3VLModel,
+    Qwen3_5ForConditionalGeneration,
+    Qwen3_5Model,
+)
 
 
 class ProgressModel(nn.Module):
@@ -28,6 +35,7 @@ class ProgressModel(nn.Module):
 
 
 def load_weights(assets: Path, files, device, dtype):
+    """Load protocol v1 weights (backbone + progress head)."""
     config = AutoConfig.from_pretrained(assets, local_files_only=True)
     config._attn_implementation = "sdpa"
     config.use_cache = config.text_config.use_cache = False
@@ -47,4 +55,50 @@ def load_weights(assets: Path, files, device, dtype):
                 weights[name] = shard.get_tensor(name).to(device=device, dtype=dtype)
     model.load_state_dict(weights, strict=True, assign=True)
     # Parameters already reside on the GPU. Move the real rotary/position buffers too.
+    return model.to(device=device).eval().requires_grad_(False)
+
+
+def load_v2_1_weights(assets: Path, files, device, dtype):
+    """Load protocol v2_1 pure-VLM weights (text progress readout, no separate progress head)."""
+    config = AutoConfig.from_pretrained(assets, local_files_only=True)
+    config._attn_implementation = "sdpa"
+    config.use_cache = True
+    if hasattr(config, "text_config") and config.text_config is not None:
+        config.text_config.use_cache = True
+    model_cls = {
+        "qwen3_vl": Qwen3VLForConditionalGeneration,
+        "qwen3_5": Qwen3_5ForConditionalGeneration,
+    }[config.model_type]
+    with torch.cuda.device(device), init_empty_weights(include_buffers=False):
+        model = model_cls(config)
+    expected = model.state_dict()
+    weights = {}
+    allowed_dtypes = {"F32", "BF16", "F16"}
+    for path in files:
+        with safe_open(path, framework="pt", device="cpu") as shard:
+            for raw_name in shard.keys():
+                name = raw_name.removeprefix("backbone.")
+                header = shard.get_slice(raw_name)
+                if name not in expected or name in weights:
+                    raise ValueError(f"Unexpected or duplicate weight {raw_name} in {path.name}")
+                if tuple(header.get_shape()) != expected[name].shape or header.get_dtype() not in allowed_dtypes:
+                    raise ValueError(f"Incorrect shape or dtype for {raw_name} in {path.name}")
+                weights[name] = shard.get_tensor(raw_name).to(device=device, dtype=dtype)
+
+    # Full training checkpoints saved by Accelerate omit tied lm_head.weight when tie_word_embeddings=True.
+    embed_key = "model.language_model.embed_tokens.weight"
+    if (
+        getattr(config, "tie_word_embeddings", False)
+        and "lm_head.weight" in expected
+        and "lm_head.weight" not in weights
+        and embed_key in weights
+    ):
+        weights["lm_head.weight"] = weights[embed_key]
+
+    model.load_state_dict(weights, strict=True, assign=True)
+    if hasattr(model, "tie_weights"):
+        model.tie_weights()
+    if (assets / "generation_config.json").is_file():
+        model.generation_config = GenerationConfig.from_pretrained(assets, local_files_only=True)
+    model.generation_config.use_cache = True
     return model.to(device=device).eval().requires_grad_(False)
